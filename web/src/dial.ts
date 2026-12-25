@@ -86,6 +86,11 @@ export async function startDial(model: Model): Promise<void> {
     canvas,
     readout,
     el("div", { class: "controls" }, chooser),
+    el(
+      "p",
+      { class: "note" },
+      "The dial uses one scale for the whole layer. The bench below gives each channel its own scale, which rounds more finely.",
+    ),
   );
 
   const target = (): Cloud =>
@@ -142,7 +147,7 @@ export async function startDial(model: Model): Promise<void> {
       ["Rounding error (RMS)", s ? `${(100 * s.relativeError).toFixed(1)}%` : "0%"],
       ["Weights rounded to zero", s ? `${(100 * s.zeroed).toFixed(1)}%` : "0%"],
       ["Weights in this layer", weights.length.toLocaleString("en")],
-      ["Storage", kb((weights.length * bits) / 8)],
+      ["Weight storage", kb((weights.length * bits) / 8)],
     ];
     readout.replaceChildren(
       ...facts.map(([k, v]) => el("div", {}, el("dt", {}, k), el("dd", {}, v))),

@@ -5,6 +5,7 @@ from conftest import TINY_SHAPE
 
 from quantlab import intengine as ie
 from quantlab.models import INPUT_SHAPE, SPECS, Op, build, shapes
+from quantlab.quant import QParams
 from quantlab.verify import int_predictions, layer_errors
 
 
@@ -43,13 +44,15 @@ def test_accumulators_fit_int32_in_the_worst_case(make_fq, images):
         bound = ie.accumulator_bound(layer, q_in)
         assert bound.max() < 2**31
         assert (bound * layer.mult + (1 << (layer.shift - 1))).max() < 2**53
-    # The bound is reached by the input that lines up with the signs of one filter.
-    layer = model.ops[0]
-    assert layer.weight is not None and layer.bias is not None
-    sign = 1 if layer.bias[0] >= 0 else -1
-    x = np.where(layer.weight[0] * sign > 0, 255, 0).astype(np.int32)[None]
-    peak = abs(int(ie.conv_acc(x, layer)[0, 0, 1, 1]))
-    assert peak <= ie.accumulator_bound(layer, model.act_q["input"])[0]
+
+
+def test_accumulator_bound_is_reached_exactly():
+    op = Op("conv", "c", ("input",), 2, 1, 3)
+    w = np.random.default_rng(0).integers(0, 128, (1, 2, 3, 3)).astype(np.int8)
+    one = np.ones(1, np.int64)
+    layer = ie.IntOp(op, (0,), 0, 255, one, one, 8, w, np.array([500], np.int32))
+    x = np.full((1, 2, 3, 3), 255, np.int32)  # the largest input against all-positive weights
+    assert ie.conv_acc(x, layer)[0, 0, 1, 1] == ie.accumulator_bound(layer, QParams(1, 0, 8))[0]
 
 
 @pytest.mark.parametrize("model", list(SPECS))

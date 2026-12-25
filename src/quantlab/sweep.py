@@ -20,8 +20,8 @@ from quantlab.stats import paired_change
 from quantlab.train import load_trained
 from quantlab.verify import int_predictions, layer_errors
 
-SEED = 0
 INT_CHECK_IMAGES = 500
+LAYER_CHECK_IMAGES = 64
 PRECISIONS = [(8, 8), (4, 8), (4, 4)]
 QAT = {
     "fmnist-cnn": {"epochs": 8, "lr": 0.01, "pad": 0},
@@ -32,6 +32,7 @@ QAT = {
 @dataclass
 class Bench:
     model: str
+    seed: int  # of the training run
     net: GraphNet  # folded float model
     train: data.Split
     calib: data.Split
@@ -46,7 +47,9 @@ def load_bench(model: str) -> Bench:
     device = "cuda" if torch.cuda.is_available() else "cpu"
     train = data.load(model, "train", device)
     return Bench(
-        model, fold(load_trained(model, device)), train, train.take(data.CALIBRATION_SIZE),
+        model,
+        results.read(f"train_{model}")["seed"], fold(load_trained(model, device)),
+        train, train.take(data.CALIBRATION_SIZE),
         data.load(model, "val", device), data.load(model, "test", device),
     )  # fmt: skip
 
@@ -61,7 +64,7 @@ def energy(b: Bench, cfg: QuantConfig | None) -> dict[str, Any]:
 
 
 def common(b: Bench) -> dict[str, Any]:
-    return {"model": b.model, "seed": SEED, "calibration_count": len(b.calib)}
+    return {"model": b.model, "seed": b.seed, "calibration_count": len(b.calib)}
 
 
 def choose_observers(b: Bench) -> dict[tuple[int, int], str]:
@@ -85,12 +88,14 @@ def choose_observers(b: Bench) -> dict[tuple[int, int], str]:
 
 def integer_check(b: Bench, fq: FakeQuantNet) -> dict[str, Any]:
     """Compare the integer engine with fake-quant on validation images."""
+    n = LAYER_CHECK_IMAGES
     model, images = lower(fq, INPUT_SHAPE[b.model]), b.val.x[:INT_CHECK_IMAGES]
     fake = predict(fq, images).argmax(1).cpu().numpy()
     return {
         "n_images": len(images),
+        "n_layer_images": n,
         "agreement": float((int_predictions(model, images) == fake).mean()),
-        "max_layer_error_lsb": max(layer_errors(fq, model, images[:64].cpu().numpy()).values()),
+        "max_layer_error_lsb": max(layer_errors(fq, model, images[:n].cpu().numpy()).values()),
     }
 
 
@@ -154,7 +159,7 @@ def sweep(model: str) -> None:
             cfg = make_config(b.net.ops, w, a, True, chosen[w, a])
             start = quantize_ptq(b.net, b.calib.x, cfg)
             settings = QAT[model]
-            tuned, history = qat.qat(start, b.train, b.val, seed=SEED, **settings)
+            tuned, history = qat.qat(start, b.train, b.val, seed=b.seed, **settings)
             evaluate(b, tuned, w, a, "qat", False, qat=settings, qat_val_history=history)
 
 

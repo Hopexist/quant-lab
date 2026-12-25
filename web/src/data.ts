@@ -32,6 +32,7 @@ export interface SensitivityRow {
 export interface Runs {
   runs: Run[];
   sensitivity: Record<string, SensitivityRow[]>;
+  counts: { test: number; val: number };
   constants: Record<string, { pj: number; source: string; extrapolated: boolean }>;
 }
 

@@ -75,9 +75,10 @@ def export_model(b: Bench, fq: FakeQuantNet) -> None:
     fp32 = b.correct(b.net, subset)
     results.save(
         f"subset_{MODEL}",
-        {"kind": "browser-subset", "model": MODEL, "split": "val", "n_samples": SUBSET,
+        {"kind": "browser-subset", "w_bits": "4 or 8 per layer", "a_bits": 8,
+         "granularity": "per-channel", "model": MODEL, "split": "val", "n_samples": SUBSET,
          "fp32_accuracy": float(fp32.mean()), "observer": fq.cfg.observer,
-         "calibration_count": len(b.calib), "seed": 0},
+         "calibration_count": len(b.calib), "seed": b.seed},
     )  # fmt: skip
     fp32_cost = cost.estimate(ops, shape, cost.Precision.fp32(ops))
     write_json(OUT / "model.json", {
@@ -125,8 +126,9 @@ def export_broken(b: Bench) -> None:
     show = broke[:BROKEN_SHOWN]
     results.save(
         f"broken_{MODEL}",
-        {"kind": "broken", "model": MODEL, "run": name, "split": "val", "n_samples": len(y),
-         "broken": len(broke), "fixed": fixed, "observer": observer, "seed": 0,
+        {"kind": "broken", "w_bits": 4, "a_bits": 4,
+         "granularity": "per-channel", "model": MODEL, "run": name, "split": "val", "n_samples": len(y),
+         "broken": len(broke), "fixed": fixed, "observer": observer, "seed": b.seed,
          "calibration_count": len(b.calib)},
     )  # fmt: skip
     write_json(OUT / "broken.json", {
@@ -153,6 +155,10 @@ def export_runs() -> None:
         "runs": [slim(r) for r in files if r["kind"] in ("fp32", "quantized")],
         "sensitivity": {r["model"]: r["rows"] for r in files if r["kind"] == "sensitivity"},
         "constants": cost.ENERGY_PJ,
+            "counts": {
+                "test": results.read(f"{MODEL}_fp32")["n_samples"],
+                "val": results.read(f"sensitivity_{MODEL}")["n_samples"],
+            },
     })  # fmt: skip
 
 

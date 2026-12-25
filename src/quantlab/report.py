@@ -66,7 +66,8 @@ def engine(model: str) -> str:
     return (
         f"- {MODELS[model]}: predictions agree on {100 * min(c['agreement'] for c in checks):.1f}% "
         f"or more of {checks[0]['n_images']} images in all {len(checks)} runs, and no layer is off "
-        f"by more than {max(c['max_layer_error_lsb'] for c in checks)} LSB."
+        f"by more than {max(c['max_layer_error_lsb'] for c in checks)} LSB on "
+        f"{checks[0]['n_layer_images']} images."
     )
 
 

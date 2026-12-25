@@ -5,12 +5,17 @@ import { kb, pct, points, uj } from "./format";
 type Axis = "bytes" | "total_pj";
 
 const tip = $("#tip");
+let place = (): void => {};
 
 /** One tooltip for hover, keyboard focus and touch. Escape closes it. */
 function attachTip(mark: SVGElement, text: string): void {
   const show = (): void => {
     tip.textContent = text;
     tip.hidden = false;
+    place = move;
+    move();
+  };
+  const move = (): void => {
     const box = mark.getBoundingClientRect();
     const own = tip.getBoundingClientRect();
     const left = Math.min(innerWidth - own.width - 8, Math.max(8, box.left + box.width / 2 - own.width / 2));
@@ -32,7 +37,18 @@ function attachTip(mark: SVGElement, text: string): void {
 window.addEventListener("keydown", (e) => {
   if (e.key === "Escape") tip.hidden = true;
 });
-addEventListener("scroll", () => (tip.hidden = true), { passive: true });
+// Tabbing to a mark scrolls it into view, so a focused mark keeps its tip and the tip follows.
+addEventListener(
+  "scroll",
+  () => {
+    if (document.activeElement?.classList.contains("mark")) place();
+    else tip.hidden = true;
+  },
+  { passive: true },
+);
+addEventListener("pointerdown", (e) => {
+  if (!(e.target instanceof Element && e.target.closest(".mark"))) tip.hidden = true;
+});
 
 const precision = (r: Run): string => (r.w_bits === 32 ? "FP32" : `W${r.w_bits}A${r.a_bits}`);
 
@@ -124,17 +140,19 @@ function scatter(runs: Run[], axis: Axis, width: number): SVGSVGElement {
 
   const front = pareto(runs, axis);
   chart.append(svg("polyline", { class: "front", points: front.map((r) => `${x(r[axis])},${y(r.accuracy)}`).join(" ") }));
-  for (const r of [...runs].sort((p, q) => q[axis] - p[axis])) {
-    const [cx, cy] = [x(r[axis]), y(r.accuracy)];
-    const [from, to] = range(r);
-    const text = detail(r) + (front.includes(r) ? "\nNo run is both cheaper and more accurate" : "");
-    const mark = svg("g", { class: `mark${front.includes(r) ? " best" : ""}`, tabindex: 0, role: "img", "aria-label": text });
-    mark.append(
-      svg("line", { class: "bar", x1: cx, x2: cx, y1: y(from), y2: y(to) }),
-      shape(r, cx, cy),
-      svg("circle", { cx, cy, r: 14, fill: "transparent" }),
-    );
-    if (r.method === "qat") mark.append(svg("text", { class: "name", x: cx - 12, y: cy + 5, "text-anchor": "end" }, "QAT"));
+  // Runs that land on the same point share one mark, so none is hidden under another.
+  const spots = Map.groupBy(runs, (r) => `${r[axis]} ${r.accuracy}`);
+  for (const group of [...spots.values()].sort((p, q) => q[0][axis] - p[0][axis])) {
+    const [cx, cy] = [x(group[0][axis]), y(group[0].accuracy)];
+    const best = group.some((r) => front.includes(r));
+    const text = group.map(detail).join("\n\n") + (best ? "\nNo run is both cheaper and more accurate" : "");
+    const mark = svg("g", { class: `mark${best ? " best" : ""}`, tabindex: 0, role: "img", "aria-label": text });
+    for (const r of group) {
+      const [from, to] = range(r);
+      mark.append(svg("line", { class: "bar", x1: cx, x2: cx, y1: y(from), y2: y(to) }), shape(r, cx, cy));
+    }
+    mark.append(svg("circle", { cx, cy, r: 14, fill: "transparent" }));
+    if (group.some((r) => r.method === "qat")) mark.append(svg("text", { class: "name", x: cx - 12, y: cy + 5, "text-anchor": "end" }, "QAT"));
     attachTip(mark, text);
     chart.append(mark);
   }
@@ -155,7 +173,7 @@ function runTable(runs: Run[]): HTMLElement {
         uj(r.compute_pj),
         uj(r.sram_pj),
         uj(r.dram_pj),
-        uj(r.total_pj),
+        uj(r.total_pj) + (r.extrapolated ? ", 4-bit part extrapolated" : ""),
       ].map((v) => el("td", {}, v)),
     ),
   );
@@ -218,7 +236,10 @@ function onWidth(host: Element, draw: (width: number) => void): void {
   }).observe(host);
 }
 
-export function startPlots({ runs, sensitivity, constants }: Runs): void {
+export function startPlots({ runs, sensitivity, constants, counts }: Runs): void {
+  for (const key of ["test", "val"] as const) {
+    $(`[data-count=${key}]`).textContent = counts[key].toLocaleString("en");
+  }
   const models = Object.keys(MODEL_NAMES).filter((m) => runs.some((r) => r.model === m));
   let model = models.at(-1)!;
   let axis: Axis = "bytes";

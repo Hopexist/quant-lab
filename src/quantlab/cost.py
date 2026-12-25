@@ -95,7 +95,7 @@ def _layer_cost(
         cycles = rows * cols * (n + positions + 2 * n - 2)
         compute = macs * (PJ[MULTIPLY[w_bits, a_in]] + PJ["add_fp32" if fp32 else "add_int32"])
         sram_bits += 2 * layer_bytes(op, p) * 8  # weights written from DRAM, then read once
-        sram_bits += positions * fan_in * cols * a_in  # inputs re-read for every column tile
+        sram_bits += positions * fan_in * cols * a_in  # every window re-read per column tile
         sram_bits += (2 * rows - 1) * outputs * 32  # partial sums, one write and read per row tile
         compute += 0 if fp32 else outputs * (PJ["mul_int32"] + PJ["add_int32"])  # requantize
     elif op.kind == "add":
@@ -105,7 +105,7 @@ def _layer_cost(
         elements = c_in * h_in * w_in
         sram_bits += elements * a_in
         compute = elements * PJ["add_fp32" if fp32 else "add_int32"]
-        compute += outputs * PJ["mul_fp32" if fp32 else "mul_int32"]
+        compute += outputs * (PJ["mul_fp32"] if fp32 else PJ["mul_int32"] + PJ["add_int32"])
     stored = layer_bytes(op, p)
     return {
         "macs": macs,

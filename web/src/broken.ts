@@ -32,7 +32,8 @@ export function startBroken(data: Broken, classes: string[]): void {
     host.replaceChildren(summary);
     return;
   }
-  const stage = el("div", { class: "case", "aria-live": "polite" });
+  const stage = el("div", { class: "case" });
+  const verdict = el("p", { class: "note", "aria-live": "polite" });
   const buttons = data.items.map((item, i) => {
     const button = el("button", { type: "button" }, picture(item.image, `${classes[item.label]}, example ${i + 1}`));
     button.addEventListener("click", () => select(i));
@@ -47,12 +48,12 @@ export function startBroken(data: Broken, classes: string[]): void {
     const rows = classes.map((name, c) =>
       el("tr", {}, el("th", { scope: "row" }, name), score(item.fp32[c], "fp32"), score(item.int4[c], "int4")),
     );
+    verdict.textContent = `This is labelled ${truth}. INT4 calls it ${guess}.`;
     stage.replaceChildren(
       el("div", {}, picture(item.image, truth)),
       el(
         "div",
         {},
-        el("p", { class: "note" }, `This is labelled ${truth}. INT4 calls it ${guess}.`),
         el(
           "table",
           {},
@@ -68,6 +69,7 @@ export function startBroken(data: Broken, classes: string[]): void {
     summary,
     el("p", { class: "note" }, `Pick one of the first ${data.items.length} it lost.`),
     el("div", { class: "thumbs" }, ...buttons),
+    verdict,
     stage,
   );
   select(0);

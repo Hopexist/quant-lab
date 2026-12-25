@@ -20,7 +20,7 @@
 - Requantization is `(acc * m + 2^(n-1)) >> n` with `m < 2^22` and `n <= 50`. With accumulators below 2^31 every product stays under 2^53, so JavaScript numbers give the same result as INT64.
 - A residual add scales both inputs by integer multipliers on one shared shift, sums them, then rounds once.
 - Lowering a model fails if the worst-case accumulator of any layer does not fit INT32.
-- Test accuracy comes from fake-quant on the GPU. Each result file also records how often the integer engine agrees with it on 500 validation images, and the largest per-layer difference in LSB when both get the same integer inputs.
+- Test accuracy comes from fake-quant on the GPU. Each result file also records how often the integer engine agrees with it on 500 validation images, and the largest per-layer difference in LSB on 64 images when both get the same integer inputs. A test fails if any saved run is off by more than 1 LSB or agrees on fewer than 99.5% of images.
 
 ## Statistics
 - The accuracy change is paired on the same test images, with a percentile bootstrap 95% interval from 10,000 replicates.
@@ -40,7 +40,7 @@ A 32-bit read costs 5 pJ from 8 KB SRAM and 640 pJ from DRAM. INT4 is **extrapol
 Assumed per inference:
 - **Compute.** One multiply and one accumulate per MAC. The accumulate is INT32 for quantized models, so the INT4 add is listed but not used. Each quantized output value also costs one INT32 multiply and one INT32 add to requantize. A residual add costs two of each. ReLU, clamping, shifts and control cost nothing.
 - **DRAM.** Every stored model byte is read once, and so is the 8-bit input image. Activations never leave the chip. Batch size is 1. A larger batch or a warm on-chip weight buffer would shrink this term, which is the largest one here.
-- **SRAM.** Model bytes are written once and read once. Layer inputs are read once per column tile. INT32 (or FP32) partial sums are written once per row tile and read back for every tile after the first. Outputs are written once. A write costs the same as a read, and energy scales with bits moved. The 8 KB figure is used although the real buffers would be larger, so SRAM energy is optimistic.
+- **SRAM.** Model bytes are written once and read once. Every kernel window reads all of its inputs again, once per column tile, because no line buffer is assumed. INT32 (or FP32) partial sums are written once per row tile and read back for every tile after the first. Outputs are written once. A write costs the same as a read, and energy scales with bits moved. The 8 KB figure is used although the real buffers would be larger, so SRAM energy is optimistic.
 - **Array.** Weight-stationary, N x N, 16 x 16 by default. A layer needs `ceil(fan_in / N) * ceil(channels / N)` tiles, each taking `N + positions + 2N - 2` cycles. The array is the same size at every precision, so cycles do not fall with bits, and stalls are ignored.
 
 **Model size** is the real packed size: weights at 4 or 8 bits, INT32 biases, a 4-byte multiplier and 1-byte shift per scale, and 1 byte per zero-point. Multiplier and shift replace the float scales. FP32 size is the folded model at 4 bytes per value.

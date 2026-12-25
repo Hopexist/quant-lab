@@ -54,6 +54,16 @@ def test_peak_activation_holds_the_residual_branch():
     assert cost.peak_activation_bytes(ops, shape, p) == 3 * 16
 
 
+def test_hand_computed_add_and_gap():
+    ops = cifar_resnet20()
+    layers = cost.estimate(ops, (3, 32, 32), precision(ops, 8, 8))["layers"]
+    # 16 x 32 x 32 outputs, each with two INT32 multiplies and two INT32 adds.
+    assert layers["s1b0_add"]["compute_pj"] == pytest.approx(16384 * (2 * 3.1 + 2 * 0.1))
+    assert layers["s1b0_add"]["sram_pj"] == pytest.approx(3 * 16384 * 8 / 32 * 5)
+    # 64 x 8 x 8 inputs summed, then 64 outputs requantized.
+    assert layers["gap"]["compute_pj"] == pytest.approx(4096 * 0.1 + 64 * 3.2)
+
+
 def test_resnet20_mac_count():
     ops = cifar_resnet20()
     macs = cost.estimate(ops, (3, 32, 32), cost.Precision.fp32(ops))["macs"]

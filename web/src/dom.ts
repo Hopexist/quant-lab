@@ -65,6 +65,9 @@ export function fitCanvas(canvas: HTMLCanvasElement): [CanvasRenderingContext2D,
 export function showError(host: Element, error: unknown, retry: () => void): void {
   const message = error instanceof Error ? error.message : String(error);
   const button = el("button", { type: "button" }, "Load again");
-  button.addEventListener("click", retry);
+  button.addEventListener("click", () => {
+    button.disabled = true;
+    retry();
+  });
   host.replaceChildren(el("p", { role: "alert", class: "error" }, `Data missing: ${message}. `, button));
 }

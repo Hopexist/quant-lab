@@ -66,7 +66,7 @@ export function startBroken(data: Broken, classes: string[]): void {
 
   host.replaceChildren(
     summary,
-    el("p", { class: "note" }, `Pick one of the first ${data.items.length} losses.`),
+    el("p", { class: "note" }, `Pick one of the first ${data.items.length} it lost.`),
     el("div", { class: "thumbs" }, ...buttons),
     stage,
   );

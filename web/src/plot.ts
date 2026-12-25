@@ -74,7 +74,7 @@ function shape(r: Pick<Run, "w_bits" | "a_bits" | "granularity">, x: number, y: 
 }
 
 function keyItem(label: string, w_bits: number, a_bits: number, granularity: Run["granularity"]): HTMLElement {
-  const icon = svg("svg", { viewBox: "0 0 20 20", "aria-hidden": "true", class: "chart mark" });
+  const icon = svg("svg", { viewBox: "0 0 20 20", "aria-hidden": "true", class: "mark" });
   icon.append(shape({ w_bits, a_bits, granularity }, 10, 10));
   return el("li", {}, icon, label);
 }
@@ -134,6 +134,7 @@ function scatter(runs: Run[], axis: Axis, width: number): SVGSVGElement {
       shape(r, cx, cy),
       svg("circle", { cx, cy, r: 14, fill: "transparent" }),
     );
+    if (r.method === "qat") mark.append(svg("text", { class: "name", x: cx - 12, y: cy + 5, "text-anchor": "end" }, "QAT"));
     attachTip(mark, text);
     chart.append(mark);
   }
@@ -267,6 +268,7 @@ export function startPlots({ runs, sensitivity, constants }: Runs): void {
       keyItem("4-bit weights, 8-bit activations", 4, 8, "per-channel"),
       keyItem("4-bit weights and activations", 4, 4, "per-channel"),
       keyItem("Hollow: one scale per layer instead of per channel", 8, 8, "per-tensor"),
+      el("li", {}, "QAT: retrained with rounding"),
     ),
     table,
   );

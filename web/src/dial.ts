@@ -11,26 +11,23 @@ const START_LAYER = "conv2";
 const stopName = (bits: number): string => (bits === 32 ? "FP32" : String(bits));
 
 interface Cloud {
-  weights: Float32Array;
-  top: number;
-  /** Vertical place of each weight, 0..1 of the plot height, under the layer's density. */
+  x: Float32Array;
+  /** Height of each mark, 0..1. A column is as tall as its share of the fullest column. */
   y: Float32Array;
 }
 
-/** Spread weights vertically inside their own histogram, so density stays visible. */
-function buildCloud(weights: Float32Array): Cloud {
-  const top = peak(weights);
-  const bins = new Float32Array(121);
+/** Stack marks into a histogram with one column per level, or 121 where levels are finer. */
+function stack(x: Float32Array, top: number, bits: number): Cloud {
+  const bins = new Uint32Array(Math.min(121, 2 * levels(bits) + 1));
   const bin = (w: number): number => Math.round(((w / top + 1) / 2) * (bins.length - 1));
-  for (const w of weights) bins[bin(w)]++;
+  for (const w of x) bins[bin(w)]++;
   const most = Math.max(...bins);
-  const y = new Float32Array(weights.length);
-  weights.forEach((w, i) => {
-    const spread = (i * 0.61803398875) % 1; // golden-ratio sequence: even and repeatable
-    y[i] = spread * Math.max(0.03, bins[bin(w)] / most);
-  });
-  return { weights, top, y };
+  const placed = new Uint32Array(bins.length);
+  return { x, y: x.map((w) => placed[bin(w)]++ / most) };
 }
+
+const mix = (a: Float32Array, b: Float32Array, t: number): Float32Array =>
+  a.map((v, i) => v + (b[i] - v) * t);
 
 const gutter = (): number => $("#dial").getBoundingClientRect().left;
 
@@ -48,17 +45,18 @@ function drawRulings(bits: number): void {
 
 export async function startDial(model: Model): Promise<void> {
   const all = new Float32Array(await loadBytes("float_weights.bin"));
-  const clouds = new Map<string, Cloud>();
+  const layers = new Map<string, Float32Array>();
   let offset = 0;
   for (const layer of model.layers) {
     const count = weightCount(layer);
-    clouds.set(layer.name, buildCloud(all.subarray(offset, offset + count)));
+    layers.set(layer.name, all.subarray(offset, offset + count));
     offset += count;
   }
 
   let layer = START_LAYER;
   let bits = reducedMotion.matches ? 4 : 32;
-  let shown = clouds.get(layer)!.weights;
+  let weights = layers.get(layer)!;
+  let top = peak(weights);
   let frame = 0;
 
   const slider = el("input", {
@@ -78,7 +76,8 @@ export async function startDial(model: Model): Promise<void> {
     layer,
     (value) => {
       layer = value;
-      shown = target();
+      weights = layers.get(layer)!;
+      top = peak(weights);
       update(false);
     },
   );
@@ -89,21 +88,20 @@ export async function startDial(model: Model): Promise<void> {
     el("div", { class: "controls" }, chooser),
   );
 
-  const target = (): Float32Array => {
-    const { weights } = clouds.get(layer)!;
-    return bits === 32 ? weights : snap(weights, bits).snapped;
-  };
+  const target = (): Cloud =>
+    stack(bits === 32 ? weights : snap(weights, bits).snapped, top, bits);
+  let shown = target();
 
-  function draw(values: Float32Array): void {
+  function draw({ x, y }: Cloud): void {
     const [ctx, width, height] = fitCanvas(canvas);
-    const { top, y } = clouds.get(layer)!;
     const half = width / 2 - gutter();
     const base = height - 26;
     ctx.fillStyle = cssVar("--red");
-    ctx.globalAlpha = values.length > 10_000 ? 0.45 : 0.75;
-    const size = values.length < 1000 ? 5 : 2;
-    values.forEach((v, i) => {
-      ctx.fillRect(width / 2 + (v / top) * half - size / 2, base - 4 - y[i] * (base - 12), size, size);
+    ctx.globalAlpha = bits === 32 ? 0.6 : 0.85;
+    const tall = x.length < 1000 ? 5 : 2;
+    const wide = bits === 32 ? tall : Math.max(tall, Math.min(16, (half / levels(bits)) * 0.3));
+    x.forEach((v, i) => {
+      ctx.fillRect(width / 2 + (v / top) * half - wide / 2, base - tall - y[i] * (base - 12), wide, tall);
     });
     ctx.globalAlpha = 1;
     ctx.fillStyle = cssVar("--ink");
@@ -117,7 +115,7 @@ export async function startDial(model: Model): Promise<void> {
     ctx.fillText(top.toFixed(2), width / 2 + half, height - 6);
   }
 
-  function slideTo(end: Float32Array, animate: boolean): void {
+  function slideTo(end: Cloud, animate: boolean): void {
     cancelAnimationFrame(frame);
     if (!animate || reducedMotion.matches) {
       shown = end;
@@ -129,7 +127,7 @@ export async function startDial(model: Model): Promise<void> {
     const tick = (now: number): void => {
       const t = Math.min(1, Math.max(0, (now - began) / SLIDE_MS));
       const eased = 1 - (1 - t) ** 3;
-      shown = t === 1 ? end : start.map((v, i) => v + (end[i] - v) * eased);
+      shown = t === 1 ? end : { x: mix(start.x, end.x, eased), y: mix(start.y, end.y, eased) };
       draw(shown);
       if (t < 1) frame = requestAnimationFrame(tick);
     };
@@ -137,12 +135,11 @@ export async function startDial(model: Model): Promise<void> {
   }
 
   function describe(): void {
-    const { weights } = clouds.get(layer)!;
     const s = bits === 32 ? null : snap(weights, bits);
     const values = s ? `${2 * levels(bits) + 1}` : "Not limited";
     const facts = [
       ["Values allowed", values],
-      ["Rounding error", s ? `${(100 * s.relativeError).toFixed(1)}%` : "0%"],
+      ["Rounding error (RMS)", s ? `${(100 * s.relativeError).toFixed(1)}%` : "0%"],
       ["Weights rounded to zero", s ? `${(100 * s.zeroed).toFixed(1)}%` : "0%"],
       ["Weights in this layer", weights.length.toLocaleString("en")],
       ["Storage", kb((weights.length * bits) / 8)],

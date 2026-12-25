@@ -46,7 +46,8 @@ body {
 main {
   padding: 0 var(--gutter) 4rem;
 }
-section {
+section,
+footer {
   padding-top: clamp(3.5rem, 9vw, 7rem);
 }
 #dial {
@@ -71,12 +72,14 @@ p {
   margin: 0.7rem 0 0;
 }
 /* Paper behind running text, so the rulings never cross it. */
-h1,
-h2,
+header,
+section > h2,
 section > p,
-header > p,
+footer > h2,
 footer > p,
 footer details,
+section > div > p,
+.choice legend,
 .note {
   width: fit-content;
   background: var(--paper);
@@ -294,6 +297,9 @@ td {
   text-align: right;
   font-weight: 400;
 }
+td {
+  white-space: nowrap;
+}
 thead th {
   border-bottom: 2px solid var(--ink);
   color: var(--soft);
@@ -380,12 +386,12 @@ progress.idle {
 .chart .mark.best {
   color: var(--red);
 }
-.chart .mark .shape {
+.mark .shape {
   fill: currentColor;
   stroke: currentColor;
   stroke-width: 2;
 }
-.chart .mark .shape.open {
+.mark .shape.open {
   fill: var(--raised);
 }
 .chart .mark .bar {
@@ -506,7 +512,13 @@ summary {
   }
   th,
   td {
-    padding-inline: 0.4rem;
+    padding-inline: 0.35rem;
+  }
+  .bench table {
+    font-size: 0.95rem;
+  }
+  td .choice span {
+    padding: 0;
   }
   .result {
     order: -1;

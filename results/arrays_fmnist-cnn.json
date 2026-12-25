@@ -1,0 +1,42 @@
+{
+ "name": "arrays_fmnist-cnn",
+ "kind": "arrays",
+ "model": "fmnist-cnn",
+ "seed": 0,
+ "calibration_count": 512,
+ "w_bits": 8,
+ "a_bits": 8,
+ "granularity": "per-channel",
+ "label": "estimated",
+ "rows": [
+  {
+   "array": 16,
+   "utilisation": 0.35296610169491527,
+   "cycles": 20650,
+   "compute_pj": 599948.8,
+   "sram_pj": 1419202.5,
+   "dram_pj": 9028800.0,
+   "total_pj": 11047951.3
+  },
+  {
+   "array": 32,
+   "utilisation": 0.1337483485026424,
+   "cycles": 13624,
+   "compute_pj": 599948.8,
+   "sram_pj": 805722.5,
+   "dram_pj": 9028800.0,
+   "total_pj": 10434471.3
+  },
+  {
+   "array": 64,
+   "utilisation": 0.03765472598776657,
+   "cycles": 12098,
+   "compute_pj": 599948.8,
+   "sram_pj": 532302.5,
+   "dram_pj": 9028800.0,
+   "total_pj": 10161051.3
+  }
+ ],
+ "git_sha": "113767a34f45aa48f2df42426132345ca44a268c",
+ "timestamp": "2026-12-25T06:03:30+00:00"
+}

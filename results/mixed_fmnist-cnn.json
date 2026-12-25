@@ -1,0 +1,109 @@
+{
+ "name": "mixed_fmnist-cnn",
+ "kind": "mixed",
+ "model": "fmnist-cnn",
+ "seed": 0,
+ "calibration_count": 512,
+ "w_bits": {
+  "conv1": 8,
+  "conv2": 4,
+  "conv3": 4,
+  "fc": 4
+ },
+ "a_bits": 8,
+ "granularity": "per-channel",
+ "observer": "percentile",
+ "w8a8_val_accuracy": 0.9282,
+ "max_val_loss": 0.005,
+ "n_val": 5000,
+ "path": [
+  {
+   "layer": "fc",
+   "val_accuracy": 0.9272,
+   "total_pj": 8496815.3
+  },
+  {
+   "layer": "conv3",
+   "val_accuracy": 0.927,
+   "total_pj": 6908898.5
+  },
+  {
+   "layer": "conv2",
+   "val_accuracy": 0.9234,
+   "total_pj": 6444181.7
+  },
+  {
+   "layer": "conv1",
+   "val_accuracy": 0.9166,
+   "total_pj": 6429659.3
+  }
+ ],
+ "split": "test",
+ "n_samples": 10000,
+ "accuracy": 0.9224,
+ "fp32_accuracy": 0.9242,
+ "change": -0.0018,
+ "ci95": [
+  -0.0044,
+  0.0008
+ ],
+ "verdict": "no measurable change",
+ "lost": 101,
+ "gained": 83,
+ "replicates": 10000,
+ "integer_engine": {
+  "n_images": 500,
+  "n_layer_images": 64,
+  "agreement": 1.0,
+  "max_layer_error_lsb": 1
+ },
+ "cost": {
+  "label": "estimated",
+  "extrapolated": true,
+  "array": 16,
+  "macs": 1865920,
+  "bytes": 28446,
+  "cycles": 20650,
+  "compute_pj": 416179.2,
+  "sram_pj": 1351202.5,
+  "dram_pj": 4676800.0,
+  "total_pj": 6444181.7,
+  "peak_activation_bytes": 9408,
+  "layers": {
+   "conv1": {
+    "macs": 28224,
+    "bytes": 289,
+    "cycles": 242,
+    "compute_pj": 18502.4,
+    "sram_pj": 22527.5,
+    "dram_pj": 46240.0
+   },
+   "conv2": {
+    "macs": 903168,
+    "bytes": 2593,
+    "cycles": 4356,
+    "compute_pj": 200704.0,
+    "sram_pj": 618002.5,
+    "dram_pj": 414880.0
+   },
+   "conv3": {
+    "macs": 903168,
+    "bytes": 9793,
+    "cycles": 6840,
+    "compute_pj": 190668.80000000002,
+    "sram_pj": 647762.5,
+    "dram_pj": 1566880.0
+   },
+   "fc": {
+    "macs": 31360,
+    "bytes": 15771,
+    "cycles": 9212,
+    "compute_pj": 6304.0,
+    "sram_pj": 62910.0,
+    "dram_pj": 2523360.0
+   }
+  }
+ },
+ "git_sha": "113767a34f45aa48f2df42426132345ca44a268c",
+ "timestamp": "2026-12-25T06:03:32+00:00"
+}

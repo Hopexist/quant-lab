@@ -12,62 +12,62 @@
    "w_bits": 8,
    "a_bits": 8,
    "observer": "minmax",
-   "val_accuracy": 0.929
+   "val_accuracy": 0.9272
   },
   {
    "w_bits": 8,
    "a_bits": 8,
    "observer": "percentile",
-   "val_accuracy": 0.9278
-  },
-  {
-   "w_bits": 8,
-   "a_bits": 8,
-   "observer": "mse",
    "val_accuracy": 0.9282
   },
   {
-   "w_bits": 4,
-   "a_bits": 8,
-   "observer": "minmax",
-   "val_accuracy": 0.9236
-  },
-  {
-   "w_bits": 4,
-   "a_bits": 8,
-   "observer": "percentile",
-   "val_accuracy": 0.9214
-  },
-  {
-   "w_bits": 4,
+   "w_bits": 8,
    "a_bits": 8,
    "observer": "mse",
-   "val_accuracy": 0.9238
+   "val_accuracy": 0.928
   },
   {
    "w_bits": 4,
-   "a_bits": 4,
+   "a_bits": 8,
    "observer": "minmax",
-   "val_accuracy": 0.904
+   "val_accuracy": 0.9166
   },
   {
    "w_bits": 4,
-   "a_bits": 4,
+   "a_bits": 8,
    "observer": "percentile",
-   "val_accuracy": 0.9178
+   "val_accuracy": 0.9166
   },
   {
    "w_bits": 4,
-   "a_bits": 4,
+   "a_bits": 8,
    "observer": "mse",
    "val_accuracy": 0.9168
+  },
+  {
+   "w_bits": 4,
+   "a_bits": 4,
+   "observer": "minmax",
+   "val_accuracy": 0.9076
+  },
+  {
+   "w_bits": 4,
+   "a_bits": 4,
+   "observer": "percentile",
+   "val_accuracy": 0.911
+  },
+  {
+   "w_bits": 4,
+   "a_bits": 4,
+   "observer": "mse",
+   "val_accuracy": 0.9144
   }
  ],
  "chosen": {
-  "w8a8": "minmax",
+  "w8a8": "percentile",
   "w4a8": "mse",
-  "w4a4": "percentile"
+  "w4a4": "mse"
  },
- "git_sha": "c19f289a4ca7a89912685a3f805b061693d39eab",
- "timestamp": "2026-12-25T05:35:32+00:00"
+ "git_sha": "113767a34f45aa48f2df42426132345ca44a268c",
+ "timestamp": "2026-12-25T06:01:42+00:00"
 }

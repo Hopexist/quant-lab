@@ -5,11 +5,11 @@
  "seed": 0,
  "epochs_planned": 30,
  "epochs_reached": 30,
- "best_epoch": 26,
- "val_accuracy": 0.9291999936103821,
+ "best_epoch": 29,
+ "val_accuracy": 0.9285999536514282,
  "n_train": 55000,
  "n_val": 5000,
  "params": 54778,
- "git_sha": "95d2709c281053330ef4de34c7f98954f4b9b064",
- "timestamp": "2026-12-25T05:30:22+00:00"
+ "git_sha": "113767a34f45aa48f2df42426132345ca44a268c",
+ "timestamp": "2026-12-25T06:01:23+00:00"
 }

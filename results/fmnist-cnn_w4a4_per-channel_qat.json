@@ -7,25 +7,26 @@
  "w_bits": 4,
  "a_bits": 4,
  "granularity": "per-channel",
- "observer": "percentile",
+ "observer": "mse",
  "method": "qat",
  "first_last_8bit": false,
  "split": "test",
  "n_samples": 10000,
- "accuracy": 0.9209,
- "fp32_accuracy": 0.9257,
- "change": -0.0048,
+ "accuracy": 0.9176,
+ "fp32_accuracy": 0.9242,
+ "change": -0.0066,
  "ci95": [
-  -0.0082,
-  -0.0015
+  -0.01,
+  -0.0034
  ],
  "verdict": "lower",
- "lost": 168,
- "gained": 120,
+ "lost": 179,
+ "gained": 113,
  "replicates": 10000,
  "integer_engine": {
   "n_images": 500,
-  "agreement": 1.0,
+  "n_layer_images": 64,
+  "agreement": 0.998,
   "max_layer_error_lsb": 1
  },
  "qat": {
@@ -34,15 +35,15 @@
   "pad": 0
  },
  "qat_val_history": [
-  0.9177999496459961,
-  0.9121999740600586,
-  0.9192000031471252,
-  0.9129999876022339,
-  0.91839998960495,
-  0.9175999760627747,
+  0.9143999814987183,
   0.917199969291687,
-  0.9199999570846558,
-  0.9239999651908875
+  0.9217999577522278,
+  0.9138000011444092,
+  0.9081999659538269,
+  0.9217999577522278,
+  0.9205999970436096,
+  0.9243999719619751,
+  0.9223999977111816
  ],
  "cost": {
   "label": "estimated",
@@ -91,6 +92,6 @@
    }
   }
  },
- "git_sha": "c19f289a4ca7a89912685a3f805b061693d39eab",
- "timestamp": "2026-12-25T05:37:22+00:00"
+ "git_sha": "113767a34f45aa48f2df42426132345ca44a268c",
+ "timestamp": "2026-12-25T06:03:13+00:00"
 }

@@ -1,0 +1,32 @@
+{
+ "name": "qat_seeds_fmnist-cnn",
+ "kind": "qat-seeds",
+ "model": "fmnist-cnn",
+ "seed": 0,
+ "calibration_count": 512,
+ "seeds": [
+  0,
+  1,
+  2
+ ],
+ "w_bits": 4,
+ "a_bits": 4,
+ "granularity": "per-channel",
+ "observer": "mse",
+ "split": "test",
+ "n_samples": 10000,
+ "accuracies": [
+  0.9176,
+  0.9158,
+  0.9163
+ ],
+ "mean": 0.9165666666666666,
+ "std": 0.0009291573243177621,
+ "qat": {
+  "epochs": 8,
+  "lr": 0.01,
+  "pad": 0
+ },
+ "git_sha": "113767a34f45aa48f2df42426132345ca44a268c",
+ "timestamp": "2026-12-25T06:05:27+00:00"
+}

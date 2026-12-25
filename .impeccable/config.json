@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "web/index.html"
+        ],
+        "createdAt": "2026-12-25T06:01:45.216Z",
+        "reason": "Claude decided: sizes are set in web/src/style.css (h1 up to 3.6rem, h2 up to 2.2rem, body 1.0625rem), which the HTML-only check does not read"
+      }
+    ]
+  }
+}

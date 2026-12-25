@@ -1,9 +1,14 @@
-import { MODEL_NAMES, type Run, type Runs, type SensitivityRow } from "./data";
+import { type Axis, MODEL_NAMES, pareto, type Run, type Runs, type SensitivityRow } from "./data";
 import { $, el, radios, svg } from "./dom";
 import { kb, pct, points, uj } from "./format";
 
-type Axis = "bytes" | "total_pj";
-
+const LAYER_NAMING: Record<string, string> = {
+  "fmnist-cnn": "Layers run from input at the top to output at the bottom.",
+  "cifar-resnet20":
+    "Layers run from input at the top to output at the bottom. s2b1_a is stage 2, block 1, first conv; b is the second conv and skip is the shortcut.",
+  "cifar-dscnn":
+    "Layers run from input at the top to output at the bottom. dw layers filter each channel alone (depthwise) and pw layers mix channels (pointwise).",
+};
 const tip = $("#tip");
 let place = (): void => {};
 
@@ -71,13 +76,6 @@ function detail(r: Run): string {
     `Size: ${kb(r.bytes)}`,
     `Estimated energy: ${uj(r.total_pj)}${r.extrapolated ? ", 4-bit part extrapolated" : ""}`,
   ].join("\n");
-}
-
-/** Runs that no other run matches or beats on both cost and accuracy. */
-export function pareto(runs: Run[], axis: Axis): Run[] {
-  const sorted = [...runs].sort((a, b) => a[axis] - b[axis] || b.accuracy - a.accuracy);
-  let best = -Infinity;
-  return sorted.filter((r) => r.accuracy > best && ((best = r.accuracy), true));
 }
 
 function shape(r: Pick<Run, "w_bits" | "a_bits" | "granularity">, x: number, y: number): SVGElement {
@@ -241,11 +239,12 @@ export function startPlots({ runs, sensitivity, constants, counts }: Runs): void
     $(`[data-count=${key}]`).textContent = counts[key].toLocaleString("en");
   }
   const models = Object.keys(MODEL_NAMES).filter((m) => runs.some((r) => r.model === m));
-  let model = models.at(-1)!;
+  let model = models.includes("cifar-resnet20") ? "cifar-resnet20" : models[0];
   let axis: Axis = "bytes";
   const plot = el("div");
   const table = el("div");
   const layers = el("div");
+  const naming = el("p", { class: "note" });
   const baseline = el("p", { class: "note" });
 
   const drawPlot = (width: number): void =>
@@ -259,6 +258,7 @@ export function startPlots({ runs, sensitivity, constants, counts }: Runs): void
     drawLayers(layers.clientWidth);
     table.replaceChildren(runTable(own));
     baseline.textContent = `The FP32 ${MODEL_NAMES[model]} reaches ${pct(fp32.accuracy, 2)} after ${fp32.epochs_reached} training epochs.`;
+    naming.textContent = LAYER_NAMING[model];
     document.querySelectorAll<HTMLInputElement>('input[name^="model"]').forEach((input) => {
       input.checked = input.value === model;
     });
@@ -293,7 +293,7 @@ export function startPlots({ runs, sensitivity, constants, counts }: Runs): void
     ),
     table,
   );
-  $("#sensitivity-body").replaceChildren(el("div", { class: "controls" }, modelChoice("model-sensitivity")), layers);
+  $("#sensitivity-body").replaceChildren(el("div", { class: "controls" }, modelChoice("model-sensitivity")), naming, layers);
   refresh();
   onWidth(plot, drawPlot);
   onWidth(layers, drawLayers);

@@ -517,6 +517,16 @@ summary {
   .bench table {
     font-size: 0.95rem;
   }
+  .controls .choice {
+    align-items: stretch;
+  }
+  .controls .choice legend {
+    float: none;
+    margin-bottom: 0.35rem;
+  }
+  .controls .choice span {
+    margin-top: -1px;
+  }
   td .choice span {
     padding: 0;
   }

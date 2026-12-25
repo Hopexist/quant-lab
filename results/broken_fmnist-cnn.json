@@ -1,15 +1,18 @@
 {
  "name": "broken_fmnist-cnn",
  "kind": "broken",
+ "w_bits": 4,
+ "a_bits": 4,
+ "granularity": "per-channel",
  "model": "fmnist-cnn",
  "run": "fmnist-cnn_w4a4_per-channel_ptq",
  "split": "val",
  "n_samples": 5000,
- "broken": 104,
- "fixed": 45,
- "observer": "percentile",
+ "broken": 128,
+ "fixed": 59,
+ "observer": "mse",
  "seed": 0,
  "calibration_count": 512,
- "git_sha": "c19f289a4ca7a89912685a3f805b061693d39eab-dirty",
- "timestamp": "2026-12-25T05:39:04+00:00"
+ "git_sha": "113767a34f45aa48f2df42426132345ca44a268c",
+ "timestamp": "2026-12-25T06:06:17+00:00"
 }

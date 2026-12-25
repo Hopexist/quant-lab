@@ -1,13 +1,16 @@
 {
  "name": "subset_fmnist-cnn",
  "kind": "browser-subset",
+ "w_bits": "4 or 8 per layer",
+ "a_bits": 8,
+ "granularity": "per-channel",
  "model": "fmnist-cnn",
  "split": "val",
  "n_samples": 500,
- "fp32_accuracy": 0.93,
- "observer": "minmax",
+ "fp32_accuracy": 0.94,
+ "observer": "percentile",
  "calibration_count": 512,
  "seed": 0,
- "git_sha": "c19f289a4ca7a89912685a3f805b061693d39eab-dirty",
- "timestamp": "2026-12-25T05:38:46+00:00"
+ "git_sha": "113767a34f45aa48f2df42426132345ca44a268c",
+ "timestamp": "2026-12-25T06:06:01+00:00"
 }

@@ -5,66 +5,66 @@
  "seed": 0,
  "calibration_count": 512,
  "granularity": "per-channel",
- "observer": "minmax",
+ "observer": "percentile",
  "w_bits": "one layer at 4, the rest at 8",
  "a_bits": 8,
  "split": "val",
  "n_samples": 5000,
- "w8a8_accuracy": 0.929,
+ "w8a8_accuracy": 0.9282,
  "rows": [
   {
    "layer": "conv1",
-   "accuracy": 0.9232,
-   "change": -0.0058,
+   "accuracy": 0.9234,
+   "change": -0.0048,
    "ci95": [
-    -0.0094,
-    -0.0024
+    -0.0088,
+    -0.0009950000000000729
    ],
    "verdict": "lower",
-   "lost": 56,
-   "gained": 27,
+   "lost": 62,
+   "gained": 38,
    "replicates": 10000
   },
   {
    "layer": "conv2",
-   "accuracy": 0.9272,
+   "accuracy": 0.9238,
+   "change": -0.0044,
+   "ci95": [
+    -0.0076,
+    -0.0012
+   ],
+   "verdict": "lower",
+   "lost": 46,
+   "gained": 24,
+   "replicates": 10000
+  },
+  {
+   "layer": "conv3",
+   "accuracy": 0.9264,
    "change": -0.0018,
    "ci95": [
     -0.0046,
     0.001
    ],
    "verdict": "no measurable change",
-   "lost": 30,
-   "gained": 21,
-   "replicates": 10000
-  },
-  {
-   "layer": "conv3",
-   "accuracy": 0.9282,
-   "change": -0.0008,
-   "ci95": [
-    -0.0032,
-    0.0014
-   ],
-   "verdict": "no measurable change",
-   "lost": 19,
-   "gained": 15,
+   "lost": 29,
+   "gained": 20,
    "replicates": 10000
   },
   {
    "layer": "fc",
-   "accuracy": 0.9268,
-   "change": -0.0022,
+   "accuracy": 0.9272,
+   "change": -0.001,
    "ci95": [
-    -0.0052,
-    0.0008
+    -0.0034,
+    0.0014
    ],
    "verdict": "no measurable change",
-   "lost": 34,
-   "gained": 23,
+   "lost": 21,
+   "gained": 16,
    "replicates": 10000
   }
  ],
- "git_sha": "c19f289a4ca7a89912685a3f805b061693d39eab",
- "timestamp": "2026-12-25T05:35:33+00:00"
+ "git_sha": "113767a34f45aa48f2df42426132345ca44a268c",
+ "timestamp": "2026-12-25T06:01:42+00:00"
 }

@@ -57,4 +57,18 @@ export const loadModel = (): Promise<Model> => loadJson<Model>("model.json");
 export const MODEL_NAMES: Record<string, string> = {
   "fmnist-cnn": "Fashion-MNIST CNN",
   "cifar-resnet20": "CIFAR-10 ResNet-20",
+  "cifar-dscnn": "CIFAR-10 depthwise CNN",
 };
+
+export type Axis = "bytes" | "total_pj";
+
+/** Runs that no other run matches or beats on both cost and accuracy. */
+export function pareto(runs: Run[], axis: Axis): Run[] {
+  const sorted = [...runs].sort((a, b) => a[axis] - b[axis] || b.accuracy - a.accuracy);
+  let best = -Infinity;
+  return sorted.filter((r) => {
+    const better = r.accuracy > best;
+    if (better) best = r.accuracy;
+    return better;
+  });
+}

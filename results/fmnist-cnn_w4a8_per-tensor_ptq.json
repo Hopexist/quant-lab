@@ -12,19 +12,20 @@
  "first_last_8bit": false,
  "split": "test",
  "n_samples": 10000,
- "accuracy": 0.9013,
- "fp32_accuracy": 0.9257,
- "change": -0.0244,
+ "accuracy": 0.9088,
+ "fp32_accuracy": 0.9242,
+ "change": -0.0154,
  "ci95": [
-  -0.029,
-  -0.0199
+  -0.0192,
+  -0.0116
  ],
  "verdict": "lower",
- "lost": 398,
- "gained": 154,
+ "lost": 267,
+ "gained": 113,
  "replicates": 10000,
  "integer_engine": {
   "n_images": 500,
+  "n_layer_images": 64,
   "agreement": 1.0,
   "max_layer_error_lsb": 1
  },
@@ -75,6 +76,6 @@
    }
   }
  },
- "git_sha": "c19f289a4ca7a89912685a3f805b061693d39eab",
- "timestamp": "2026-12-25T05:35:38+00:00"
+ "git_sha": "113767a34f45aa48f2df42426132345ca44a268c",
+ "timestamp": "2026-12-25T06:01:45+00:00"
 }

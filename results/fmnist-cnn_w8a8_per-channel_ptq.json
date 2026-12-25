@@ -1,0 +1,80 @@
+{
+ "name": "fmnist-cnn_w8a8_per-channel_ptq",
+ "kind": "quantized",
+ "model": "fmnist-cnn",
+ "seed": 0,
+ "calibration_count": 512,
+ "w_bits": 8,
+ "a_bits": 8,
+ "granularity": "per-channel",
+ "observer": "minmax",
+ "method": "ptq",
+ "first_last_8bit": false,
+ "split": "test",
+ "n_samples": 10000,
+ "accuracy": 0.9262,
+ "fp32_accuracy": 0.9257,
+ "change": 0.0005,
+ "ci95": [
+  -0.0007,
+  0.0017
+ ],
+ "verdict": "no measurable change",
+ "lost": 15,
+ "gained": 20,
+ "replicates": 10000,
+ "integer_engine": {
+  "n_images": 500,
+  "agreement": 1.0,
+  "max_layer_error_lsb": 1
+ },
+ "cost": {
+  "label": "estimated",
+  "extrapolated": false,
+  "array": 16,
+  "macs": 1865920,
+  "bytes": 55646,
+  "cycles": 20650,
+  "compute_pj": 599948.8,
+  "sram_pj": 1419202.5,
+  "dram_pj": 9028800.0,
+  "total_pj": 11047951.3,
+  "peak_activation_bytes": 9408,
+  "layers": {
+   "conv1": {
+    "macs": 28224,
+    "bytes": 289,
+    "cycles": 242,
+    "compute_pj": 18502.4,
+    "sram_pj": 22527.5,
+    "dram_pj": 46240.0
+   },
+   "conv2": {
+    "macs": 903168,
+    "bytes": 4897,
+    "cycles": 4356,
+    "compute_pj": 291020.80000000005,
+    "sram_pj": 623762.5,
+    "dram_pj": 783520.0
+   },
+   "conv3": {
+    "macs": 903168,
+    "bytes": 19009,
+    "cycles": 6840,
+    "compute_pj": 280985.60000000003,
+    "sram_pj": 670802.5,
+    "dram_pj": 3041440.0
+   },
+   "fc": {
+    "macs": 31360,
+    "bytes": 31451,
+    "cycles": 9212,
+    "compute_pj": 9440.000000000002,
+    "sram_pj": 102110.0,
+    "dram_pj": 5032160.0
+   }
+  }
+ },
+ "git_sha": "c19f289a4ca7a89912685a3f805b061693d39eab",
+ "timestamp": "2026-12-25T05:35:34+00:00"
+}

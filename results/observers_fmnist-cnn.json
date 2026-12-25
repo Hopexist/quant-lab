@@ -1,0 +1,73 @@
+{
+ "name": "observers_fmnist-cnn",
+ "kind": "observers",
+ "model": "fmnist-cnn",
+ "seed": 0,
+ "calibration_count": 512,
+ "granularity": "per-channel",
+ "n_samples": 5000,
+ "split": "val",
+ "rows": [
+  {
+   "w_bits": 8,
+   "a_bits": 8,
+   "observer": "minmax",
+   "val_accuracy": 0.929
+  },
+  {
+   "w_bits": 8,
+   "a_bits": 8,
+   "observer": "percentile",
+   "val_accuracy": 0.9278
+  },
+  {
+   "w_bits": 8,
+   "a_bits": 8,
+   "observer": "mse",
+   "val_accuracy": 0.9282
+  },
+  {
+   "w_bits": 4,
+   "a_bits": 8,
+   "observer": "minmax",
+   "val_accuracy": 0.9236
+  },
+  {
+   "w_bits": 4,
+   "a_bits": 8,
+   "observer": "percentile",
+   "val_accuracy": 0.9214
+  },
+  {
+   "w_bits": 4,
+   "a_bits": 8,
+   "observer": "mse",
+   "val_accuracy": 0.9238
+  },
+  {
+   "w_bits": 4,
+   "a_bits": 4,
+   "observer": "minmax",
+   "val_accuracy": 0.904
+  },
+  {
+   "w_bits": 4,
+   "a_bits": 4,
+   "observer": "percentile",
+   "val_accuracy": 0.9178
+  },
+  {
+   "w_bits": 4,
+   "a_bits": 4,
+   "observer": "mse",
+   "val_accuracy": 0.9168
+  }
+ ],
+ "chosen": {
+  "w8a8": "minmax",
+  "w4a8": "mse",
+  "w4a4": "percentile"
+ },
+ "git_sha": "c19f289a4ca7a89912685a3f805b061693d39eab",
+ "timestamp": "2026-12-25T05:35:32+00:00"
+}

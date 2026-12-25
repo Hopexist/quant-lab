@@ -1,0 +1,70 @@
+{
+ "name": "sensitivity_fmnist-cnn",
+ "kind": "sensitivity",
+ "model": "fmnist-cnn",
+ "seed": 0,
+ "calibration_count": 512,
+ "granularity": "per-channel",
+ "observer": "minmax",
+ "w_bits": "one layer at 4, the rest at 8",
+ "a_bits": 8,
+ "split": "val",
+ "n_samples": 5000,
+ "w8a8_accuracy": 0.929,
+ "rows": [
+  {
+   "layer": "conv1",
+   "accuracy": 0.9232,
+   "change": -0.0058,
+   "ci95": [
+    -0.0094,
+    -0.0024
+   ],
+   "verdict": "lower",
+   "lost": 56,
+   "gained": 27,
+   "replicates": 10000
+  },
+  {
+   "layer": "conv2",
+   "accuracy": 0.9272,
+   "change": -0.0018,
+   "ci95": [
+    -0.0046,
+    0.001
+   ],
+   "verdict": "no measurable change",
+   "lost": 30,
+   "gained": 21,
+   "replicates": 10000
+  },
+  {
+   "layer": "conv3",
+   "accuracy": 0.9282,
+   "change": -0.0008,
+   "ci95": [
+    -0.0032,
+    0.0014
+   ],
+   "verdict": "no measurable change",
+   "lost": 19,
+   "gained": 15,
+   "replicates": 10000
+  },
+  {
+   "layer": "fc",
+   "accuracy": 0.9268,
+   "change": -0.0022,
+   "ci95": [
+    -0.0052,
+    0.0008
+   ],
+   "verdict": "no measurable change",
+   "lost": 34,
+   "gained": 23,
+   "replicates": 10000
+  }
+ ],
+ "git_sha": "c19f289a4ca7a89912685a3f805b061693d39eab",
+ "timestamp": "2026-12-25T05:35:33+00:00"
+}

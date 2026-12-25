@@ -1,0 +1,13 @@
+{
+ "name": "subset_fmnist-cnn",
+ "kind": "browser-subset",
+ "model": "fmnist-cnn",
+ "split": "val",
+ "n_samples": 500,
+ "fp32_accuracy": 0.93,
+ "observer": "minmax",
+ "calibration_count": 512,
+ "seed": 0,
+ "git_sha": "c19f289a4ca7a89912685a3f805b061693d39eab-dirty",
+ "timestamp": "2026-12-25T05:38:46+00:00"
+}

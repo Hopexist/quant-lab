@@ -3,9 +3,85 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>quant-lab</title>
+    <title>quant-lab: how few bits can a neural network keep?</title>
+    <meta
+      name="description"
+      content="Cut a small neural network to 8 or 4 bits in your browser and see what it costs in accuracy and saves in memory and estimated energy."
+    />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path d='M2 1v14M6 1v14M10 1v14M14 1v14' stroke='%23b3202c' stroke-width='1.5'/></svg>"
+    />
+    <meta name="color-scheme" content="light dark" />
+    <script type="module" src="/src/main.ts"></script>
   </head>
   <body>
-    <main><h1>quant-lab</h1><p>Under construction.</p></main>
+    <a class="skip" href="#bench">Skip to the bench</a>
+    <canvas id="rulings" aria-hidden="true"></canvas>
+
+    <main>
+      <section id="dial" aria-labelledby="dial-title">
+        <header>
+          <h1 id="dial-title">How few bits can a neural network keep?</h1>
+          <p>
+            Each red mark is a real weight from a trained network. Slide the cursor to store them
+            with fewer bits: the rulings are the only values left.
+          </p>
+        </header>
+        <div id="dial-body"><p class="loading">Loading weights</p></div>
+        <noscript><p class="error">This lab runs the network in your browser and needs JavaScript.</p></noscript>
+      </section>
+
+      <section id="bench" aria-labelledby="bench-title">
+        <h2 id="bench-title">Set the bits for each layer</h2>
+        <p>
+          The real integer network runs again in your browser each time you change a layer. It
+          classifies a fixed set of validation images from Fashion-MNIST.
+        </p>
+        <div id="bench-body"><p class="loading">Loading the network</p></div>
+      </section>
+
+      <section id="tradeoff" aria-labelledby="tradeoff-title">
+        <h2 id="tradeoff-title">What accuracy costs</h2>
+        <p>
+          Every saved run, on 10,000 test images. Bars show the 95% interval of the change against
+          FP32. The red line joins the runs that no other run beats on both axes.
+        </p>
+        <div id="tradeoff-body"><p class="loading">Loading results</p></div>
+      </section>
+
+      <section id="sensitivity" aria-labelledby="sensitivity-title">
+        <h2 id="sensitivity-title">Which layer breaks first</h2>
+        <p>
+          One layer's weights go to 4 bits while the rest stay at 8. Marks left of the zero line
+          lost accuracy on 5,000 validation images. A bar that crosses the line shows no
+          measurable change.
+        </p>
+        <div id="sensitivity-body"><p class="loading">Loading results</p></div>
+      </section>
+
+      <section id="broken" aria-labelledby="broken-title">
+        <h2 id="broken-title">What broke</h2>
+        <div id="broken-body"><p class="loading">Loading images</p></div>
+      </section>
+
+      <footer>
+        <h2>How far to trust this</h2>
+        <p>
+          Accuracy is measured. Energy is estimated from published per-operation figures for a
+          45 nm chip, not measured on hardware. The 4-bit figures are extrapolated, because the
+          source has no 4-bit row.
+        </p>
+        <details>
+          <summary>Energy figures used</summary>
+          <div id="constants"></div>
+        </details>
+        <p>
+          <a href="https://github.com/Hopexist/quant-lab">Code and result files</a>,
+          <a href="https://github.com/Hopexist/quant-lab/blob/main/docs/METHOD.md">method and assumptions</a>
+        </p>
+      </footer>
+    </main>
+    <div id="tip" role="tooltip" hidden></div>
   </body>
 </html>

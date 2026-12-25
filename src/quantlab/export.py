@@ -127,7 +127,8 @@ def export_broken(b: Bench) -> None:
     results.save(
         f"broken_{MODEL}",
         {"kind": "broken", "w_bits": 4, "a_bits": 4,
-         "granularity": "per-channel", "model": MODEL, "run": name, "split": "val", "n_samples": len(y),
+         "granularity": "per-channel", "model": MODEL, "run": name, "split": "val",
+         "n_samples": len(y),
          "broken": len(broke), "fixed": fixed, "observer": observer, "seed": b.seed,
          "calibration_count": len(b.calib)},
     )  # fmt: skip

@@ -64,6 +64,17 @@ def test_hand_computed_add_and_gap():
     assert layers["gap"]["compute_pj"] == pytest.approx(4096 * 0.1 + 64 * 3.2)
 
 
+def test_hand_computed_depthwise():
+    ops = [Op("conv", "dw", ("input",), 32, 32, 3, 1, groups=32)]
+    p = cost.Precision({"dw": 8}, {"input": 8, "dw": 8}, True)
+    layer = cost.estimate(ops, (32, 8, 8), p)["layers"]["dw"]
+    assert layer["macs"] == 9 * 32 * 64
+    assert layer["bytes"] == 9 * 32 + 4 * 32 + 5 * 32 + 1
+    assert layer["cycles"] == 32 * (16 + 64 + 30)  # one column tile per channel
+    bits = 2 * layer["bytes"] * 8 + 64 * 9 * 32 * 8 + 2048 * 32 + 2048 * 8
+    assert layer["sram_pj"] == pytest.approx(bits / 32 * 5)
+
+
 def test_resnet20_mac_count():
     ops = cifar_resnet20()
     macs = cost.estimate(ops, (3, 32, 32), cost.Precision.fp32(ops))["macs"]

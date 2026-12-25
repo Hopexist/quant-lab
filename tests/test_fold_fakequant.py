@@ -31,8 +31,8 @@ def test_w8a8_is_close_to_float(tiny, make_fq, images):
 
 def test_edges8_holds_first_and_last_layer():
     cfg = make_config(TINY_OPS, 4, 4, True, "minmax", edges8=True)
-    assert cfg.w_bits == {"c1": 8, "c2": 4, "skip": 4, "fc": 8}
-    assert cfg.a_bits == {"c1": 4, "c2": 4, "skip": 4, "add": 4, "gap": 8, "fc": 8}
+    assert cfg.w_bits == {"c1": 8, "c2": 4, "skip": 4, "dw": 4, "fc": 8}
+    assert cfg.a_bits == {"c1": 4, "c2": 4, "skip": 4, "add": 4, "dw": 4, "gap": 8, "fc": 8}
 
 
 def test_straight_through_gradient():

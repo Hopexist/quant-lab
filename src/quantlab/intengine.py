@@ -109,6 +109,9 @@ def conv_acc(x: np.ndarray, layer: IntOp) -> np.ndarray:
     windows = np.lib.stride_tricks.sliding_window_view(padded, (k, k), (2, 3), subok=True)
     windows = windows[:, :, ::stride, ::stride]  # N,C,H',W',k,k
     _, _, ho, wo, _, _ = windows.shape
+    if layer.op.groups > 1:  # depthwise: each channel sees only its own k x k filter
+        products = windows * layer.weight.astype(np.int32)[None, :, 0, None, None]
+        return products.sum((4, 5), dtype=np.int32) + layer.bias.reshape(1, -1, 1, 1)
     rows = windows.transpose(0, 2, 3, 1, 4, 5).reshape(n * ho * wo, c * k * k)
     acc = rows @ layer.weight.astype(np.int32).reshape(-1, c * k * k).T + layer.bias
     return acc.reshape(n, ho, wo, -1).transpose(0, 3, 1, 2)

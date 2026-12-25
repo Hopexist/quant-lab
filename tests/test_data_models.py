@@ -30,7 +30,11 @@ def test_augment_shift_is_a_crop_of_the_padded_image():
 
 
 def test_param_counts_and_output_shapes():
-    expected = {"fmnist-cnn": (50_000, 60_000), "cifar-resnet20": (265_000, 280_000)}
+    expected = {
+        "fmnist-cnn": (50_000, 60_000),
+        "cifar-resnet20": (265_000, 280_000),
+        "cifar-dscnn": (120_000, 140_000),
+    }
     for model in SPECS:
         net = build(model).eval()
         low, high = expected[model]

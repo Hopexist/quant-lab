@@ -22,7 +22,7 @@ class IntOnly(np.ndarray):
 def test_every_layer_matches_fake_quant_within_one_lsb(make_fq, images, w, a, per_channel):
     fq = make_fq(w, a, per_channel)
     errors = layer_errors(fq, ie.lower(fq, TINY_SHAPE), images.numpy())
-    assert len(errors) == 6
+    assert len(errors) == 7
     assert max(errors.values()) <= 1, errors
 
 
@@ -60,8 +60,7 @@ def test_worst_case_bound_for_the_real_layer_shapes(model):
     """Every weight at 127 and every input at 255 still fits, whatever training produces."""
     for op in SPECS[model]():
         if op.has_weights:
-            fan_in = op.cin * op.k**2
-            assert fan_in * 127 * 255 + 2**30 < 2**31
+            assert op.fan_in * 127 * 255 + 2**30 < 2**31
 
 
 def test_residual_add_rescales_both_inputs():
@@ -89,6 +88,18 @@ def test_conv_accumulator_matches_torch():
     x = rng.integers(-255, 256, (2, 2, 9, 9))
     want = torch.nn.functional.conv2d(
         torch.tensor(x), torch.tensor(w), torch.tensor(b), stride=2, padding=1
+    )
+    assert np.array_equal(ie.conv_acc(x.astype(np.int32), layer), want.numpy())
+
+
+def test_depthwise_accumulator_matches_torch():
+    op = Op("conv", "c", ("input",), 4, 4, 3, 2, groups=4)
+    rng = np.random.default_rng(0)
+    w, b = rng.integers(-127, 128, (4, 1, 3, 3)), rng.integers(-999, 999, 4)
+    layer = ie.IntOp(op, (0,), 0, 255, np.ones(4, np.int64), np.ones(4, np.int64), 8, w, b)
+    x = rng.integers(-255, 256, (2, 4, 9, 9))
+    want = torch.nn.functional.conv2d(
+        torch.tensor(x), torch.tensor(w), torch.tensor(b), stride=2, padding=1, groups=4
     )
     assert np.array_equal(ie.conv_acc(x.astype(np.int32), layer), want.numpy())
 

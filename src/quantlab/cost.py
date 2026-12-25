@@ -57,7 +57,7 @@ def layer_bytes(op: Op, p: Precision) -> int:
             return 0
         # add: two multipliers and one shift. gap: one of each. Plus the output zero-point.
         return (4 * len(op.inputs)) + 1 + 1
-    weights = packed_bytes(op.cin * op.cout * op.k**2, p.w_bits[op.name])
+    weights = packed_bytes(op.fan_in * op.cout, p.w_bits[op.name])
     biases = 4 * op.cout
     if fp32:
         return weights + biases
@@ -87,10 +87,11 @@ def _layer_cost(
     macs = cycles = 0
     sram_bits = outputs * a_out  # write the result
     if op.has_weights:
-        fan_in, positions = op.cin * op.k**2, h * w
+        fan_in, positions = op.fan_in, h * w
         w_bits = p.w_bits[op.name]
         macs = fan_in * op.cout * positions
-        rows, cols = ceil(fan_in / n), ceil(op.cout / n)
+        # Groups cannot share input rows, so each needs its own column tiles.
+        rows, cols = ceil(fan_in / n), op.groups * ceil(op.cout / op.groups / n)
         # Weight-stationary tile: n cycles to load, then the skewed input stream.
         cycles = rows * cols * (n + positions + 2 * n - 2)
         compute = macs * (PJ[MULTIPLY[w_bits, a_in]] + PJ["add_fp32" if fp32 else "add_int32"])

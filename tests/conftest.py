@@ -13,7 +13,8 @@ TINY_OPS = [
     Op("conv", "c2", ("c1",), 8, 12, 3, 2),
     Op("conv", "skip", ("c1",), 8, 12, 1, 2),
     Op("add", "add", ("c2", "skip"), 12, 12, relu=True),
-    Op("gap", "gap", ("add",), 12, 12),
+    Op("conv", "dw", ("add",), 12, 12, 3, 1, True, groups=12),
+    Op("gap", "gap", ("dw",), 12, 12),
     Op("linear", "fc", ("gap",), 12, 10),
 ]
 

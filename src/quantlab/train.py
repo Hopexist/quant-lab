@@ -16,6 +16,7 @@ CHECKPOINTS = results.ROOT / "checkpoints"
 CONFIG = {
     "fmnist-cnn": {"epochs": 30, "lr": 0.1, "pad": 0},
     "cifar-resnet20": {"epochs": 80, "lr": 0.2, "pad": 4},
+    "cifar-dscnn": {"epochs": 60, "lr": 0.1, "pad": 4},
 }
 BATCH = 128
 

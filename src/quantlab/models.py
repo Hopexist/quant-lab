@@ -22,10 +22,16 @@ class Op:
     k: int = 1
     stride: int = 1
     relu: bool = False
+    groups: int = 1  # equal to cin and cout for a depthwise conv
 
     @property
     def has_weights(self) -> bool:
         return self.kind in ("conv", "linear")
+
+    @property
+    def fan_in(self) -> int:
+        """Weights, and so inputs, per output value."""
+        return self.cin // self.groups * self.k**2
 
 
 def fmnist_cnn() -> list[Op]:
@@ -57,11 +63,29 @@ def cifar_resnet20() -> list[Op]:
     return ops
 
 
+def cifar_dscnn() -> list[Op]:
+    """Depthwise 3x3 then pointwise 1x1, five times."""
+    ops = [Op("conv", "conv1", ("input",), 3, 32, 3, 1, True)]
+    prev, cin = "conv1", 32
+    for i, (cout, stride) in enumerate(((64, 1), (128, 2), (128, 1), (256, 2), (256, 1)), 1):
+        ops.append(Op("conv", f"dw{i}", (prev,), cin, cin, 3, stride, True, groups=cin))
+        ops.append(Op("conv", f"pw{i}", (f"dw{i}",), cin, cout, 1, 1, True))
+        prev, cin = f"pw{i}", cout
+    ops.append(Op("gap", "gap", (prev,), cin, cin))
+    ops.append(Op("linear", "fc", ("gap",), cin, 10))
+    return ops
+
+
 SPECS: dict[str, Callable[[], list[Op]]] = {
     "fmnist-cnn": fmnist_cnn,
     "cifar-resnet20": cifar_resnet20,
+    "cifar-dscnn": cifar_dscnn,
 }
-INPUT_SHAPE = {"fmnist-cnn": (1, 28, 28), "cifar-resnet20": (3, 32, 32)}
+INPUT_SHAPE = {
+    "fmnist-cnn": (1, 28, 28),
+    "cifar-resnet20": (3, 32, 32),
+    "cifar-dscnn": (3, 32, 32),
+}
 
 LayerFn = Callable[[Op, Tensor], Tensor]
 ActFn = Callable[[str, Tensor], Tensor]
@@ -85,7 +109,7 @@ def run_graph(ops: list[Op], x: Tensor, layer: LayerFn, act: ActFn) -> Tensor:
 def apply_weights(op: Op, x: Tensor, weight: Tensor, bias: Tensor | None) -> Tensor:
     if op.kind == "linear":
         return F.linear(x, weight, bias)
-    return F.conv2d(x, weight, bias, op.stride, op.k // 2)
+    return F.conv2d(x, weight, bias, op.stride, op.k // 2, groups=op.groups)
 
 
 class GraphNet(nn.Module):
@@ -98,7 +122,9 @@ class GraphNet(nn.Module):
         self.bns = nn.ModuleDict()
         for op in ops:
             if op.kind == "conv":
-                conv = nn.Conv2d(op.cin, op.cout, op.k, op.stride, op.k // 2, bias=folded)
+                conv = nn.Conv2d(
+                    op.cin, op.cout, op.k, op.stride, op.k // 2, groups=op.groups, bias=folded
+                )
                 nn.init.kaiming_normal_(conv.weight, mode="fan_out", nonlinearity="relu")
                 self.layers[op.name] = conv
                 if not folded:

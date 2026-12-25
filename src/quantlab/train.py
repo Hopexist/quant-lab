@@ -2,6 +2,7 @@
 
 import argparse
 import math
+import os
 import time
 from pathlib import Path
 
@@ -16,9 +17,17 @@ CHECKPOINTS = results.ROOT / "checkpoints"
 CONFIG = {
     "fmnist-cnn": {"epochs": 30, "lr": 0.1, "pad": 0},
     "cifar-resnet20": {"epochs": 80, "lr": 0.2, "pad": 4},
-    "cifar-dscnn": {"epochs": 60, "lr": 0.1, "pad": 4},
+    "cifar-dscnn": {"epochs": 20, "lr": 0.1, "pad": 4},
 }
 BATCH = 128
+
+
+def seed_everything(seed: int) -> None:
+    """Seed, and force GPU kernels that give the same result every time."""
+    os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")  # needed by CUDA for this
+    torch.manual_seed(seed)
+    torch.backends.cudnn.benchmark = False
+    torch.use_deterministic_algorithms(True)
 
 
 def accuracy(net: GraphNet, split: data.Split) -> float:
@@ -53,7 +62,7 @@ def train_epoch(
 
 def train(model: str, max_minutes: float, seed: int, resume: bool) -> None:
     device = "cuda" if torch.cuda.is_available() else "cpu"
-    torch.manual_seed(seed)
+    seed_everything(seed)
     cfg = CONFIG[model]
     train_split, val = data.load(model, "train", device), data.load(model, "val", device)
     net = build(model).to(device)

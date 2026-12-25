@@ -26,7 +26,7 @@ PRECISIONS = [(8, 8), (4, 8), (4, 4)]
 QAT = {
     "fmnist-cnn": {"epochs": 8, "lr": 0.01, "pad": 0},
     "cifar-resnet20": {"epochs": 8, "lr": 0.01, "pad": 4},
-    "cifar-dscnn": {"epochs": 8, "lr": 0.01, "pad": 4},
+    "cifar-dscnn": {"epochs": 3, "lr": 0.01, "pad": 4},
 }
 
 

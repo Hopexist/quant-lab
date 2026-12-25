@@ -7,7 +7,12 @@ from quantlab import results
 
 README = results.ROOT / "README.md"
 CHART = results.ROOT / "docs" / "accuracy-change.svg"
-MODELS = {"cifar-resnet20": "CIFAR-10 ResNet-20", "fmnist-cnn": "Fashion-MNIST CNN"}
+NAMES = {
+    "cifar-resnet20": "CIFAR-10 ResNet-20",
+    "fmnist-cnn": "Fashion-MNIST CNN",
+    "cifar-dscnn": "CIFAR-10 depthwise-separable CNN",
+}
+MODELS = {m: name for m, name in NAMES.items() if (results.RESULTS / f"{m}_fp32.json").exists()}
 
 
 def runs(model: str) -> list[dict[str, Any]]:
@@ -71,6 +76,56 @@ def engine(model: str) -> str:
     )
 
 
+def tables() -> str:
+    return "\n\n".join(f"### {name}\n\n{table(m)}" for m, name in MODELS.items())
+
+
+def extra(kind: str, model: str) -> dict[str, Any] | None:
+    path = results.RESULTS / f"{kind}_{model}.json"
+    return results.read(path.stem) if path.exists() else None
+
+
+def mixed(model: str) -> str | None:
+    if not (r := extra("mixed", model)):
+        return None
+    four = [name for name, bits in r["w_bits"].items() if bits == 4]
+    uniform = results.read(f"{model}_w8a8_per-channel_ptq")["cost"]
+    low, high = (100 * v for v in r["ci95"])
+    return (
+        f"- {MODELS[model]}: {len(four)} of {len(r['w_bits'])} layers at 4 bits. Test accuracy "
+        f"{100 * r['accuracy']:.2f}%, change {100 * r['change']:+.2f} points "
+        f"({low:+.2f} to {high:+.2f}), {r['verdict']}. Size {r['cost']['bytes'] / 1000:.1f} kB "
+        f"against {uniform['bytes'] / 1000:.1f} kB for W8A8, and estimated energy "
+        f"{r['cost']['total_pj'] / 1e6:.1f} µJ against {uniform['total_pj'] / 1e6:.1f} µJ."
+    )
+
+
+def seeds(model: str) -> str | None:
+    if not (r := extra("qat_seeds", model)):
+        return None
+    runs_ = ", ".join(f"{100 * a:.2f}%" for a in r["accuracies"])
+    return (
+        f"- {MODELS[model]}, W4A4 per-channel: {runs_}. Mean {100 * r['mean']:.2f}%, standard "
+        f"deviation {100 * r['std']:.2f} points."
+    )
+
+
+def arrays() -> str:
+    lines = [
+        "| Model at W8A8 | Array | Est. cycles | Multipliers busy "
+        "| Est. SRAM, µJ | Est. total, µJ |",
+        "|---|---|---|---|---|---|",
+    ]
+    for model, name in MODELS.items():
+        for r in (extra("arrays", model) or {"rows": []})["rows"]:
+            lines.append(
+                f"| {name} | {r['array']} x {r['array']} | {r['cycles']:,} "
+                f"| {100 * r['utilisation']:.0f}% | {r['sram_pj'] / 1e6:.2f} "
+                f"| {r['total_pj'] / 1e6:.2f} |"
+            )
+    return "\n".join(lines)
+
+
 def chart() -> str:
     """Accuracy change with its interval for every run, as a dot plot."""
     rows = [(m, r) for m in MODELS for r in runs(m)]
@@ -115,9 +170,16 @@ def chart() -> str:
 
 def render(readme: str) -> str:
     """Replace everything between <!-- name --> and <!-- /name --> markers."""
-    blocks = {f"table-{m}": table(m) for m in MODELS}
-    for name, fn in (("training", training), ("layers", layers), ("engine", engine)):
-        blocks[name] = "\n".join(fn(m) for m in MODELS)
+    blocks = {"tables": tables(), "arrays": arrays()}
+    lists = {
+        "training": training,
+        "layers": layers,
+        "engine": engine,
+        "mixed": mixed,
+        "seeds": seeds,
+    }
+    for name, fn in lists.items():
+        blocks[name] = "\n".join(line for m in MODELS if (line := fn(m)))
     for name, text in blocks.items():
         pattern = rf"(<!-- {name} -->\n).*?(<!-- /{name} -->)"
         readme, count = re.subn(

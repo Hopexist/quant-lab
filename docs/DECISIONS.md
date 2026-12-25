@@ -10,3 +10,9 @@ One line each, newest last.
 - Models are a flat op list shared by training, folding, fake-quant, the integer engine, cost and export.
 - `cifar-resnet20` uses 1x1 conv shortcuts (option B), so a shortcut is an ordinary conv layer.
 - `fmnist-cnn` downsamples in its first conv to keep browser inference near 1.9M MACs per image.
+- Playwright's Chrome is not installed, so browser checks used the Playwright library with Edge, plus axe-core.
+- `pr-review-toolkit` and `context7` are not installed. Two equivalent review agents were used, one for Python and one for the web.
+- The browser engine ports conv and linear only, because the Fashion-MNIST model has no residual add or pooling.
+- The first results were discarded: the same QAT seed gave different test accuracy on two runs. GPU kernels are now forced to be deterministic, and all models were trained and swept again.
+- The git SHA in a result is captured when the process starts, so editing during a run cannot mislabel it.
+- `cifar-dscnn` trains for 20 epochs and gets 3 QAT epochs, because depthwise layers are about three times slower on this GPU.

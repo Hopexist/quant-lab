@@ -8,7 +8,7 @@ import torch.nn.functional as F
 from quantlab import data
 from quantlab.fakequant import FakeQuantNet
 from quantlab.models import predict
-from quantlab.train import lr_at
+from quantlab.train import lr_at, seed_everything
 
 BATCH = 128
 
@@ -31,7 +31,7 @@ def qat(
     Epoch 0 is the PTQ starting point, so QAT can never be reported as worse on validation.
     Activation grids stay at their calibrated values. Weight scales follow the weights.
     """
-    torch.manual_seed(seed)
+    seed_everything(seed)
     fq = copy.deepcopy(fq)
     opt = torch.optim.SGD(fq.parameters(), lr=lr, momentum=0.9, weight_decay=1e-4, nesterov=True)
     history = [accuracy(fq, val)]

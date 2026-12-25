@@ -122,3 +122,15 @@ def build(model: str, folded: bool = False) -> GraphNet:
 def predict(fn: Callable[[Tensor], Tensor], x: Tensor, batch: int = 500) -> Tensor:
     """Logits for uint8 images `x`, in batches."""
     return torch.cat([fn(b.float() / 255) for b in x.split(batch)])
+
+
+def shapes(ops: list[Op], input_shape: tuple[int, int, int]) -> dict[str, tuple[int, int, int]]:
+    """Output C,H,W of every op."""
+    out = {"input": input_shape}
+    for op in ops:
+        c, h, w = out[op.inputs[0]]
+        if op.kind == "conv":
+            out[op.name] = (op.cout, (h - 1) // op.stride + 1, (w - 1) // op.stride + 1)
+        else:
+            out[op.name] = (c, h, w) if op.kind == "add" else (op.cout, 1, 1)
+    return out

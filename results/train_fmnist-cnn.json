@@ -1,0 +1,15 @@
+{
+ "name": "train_fmnist-cnn",
+ "kind": "train",
+ "model": "fmnist-cnn",
+ "seed": 0,
+ "epochs_planned": 30,
+ "epochs_reached": 30,
+ "best_epoch": 26,
+ "val_accuracy": 0.9291999936103821,
+ "n_train": 55000,
+ "n_val": 5000,
+ "params": 54778,
+ "git_sha": "95d2709c281053330ef4de34c7f98954f4b9b064",
+ "timestamp": "2026-12-25T05:30:22+00:00"
+}

@@ -16,3 +16,4 @@ One line each, newest last.
 - The first results were discarded: the same QAT seed gave different test accuracy on two runs. GPU kernels are now forced to be deterministic, and all models were trained and swept again.
 - The git SHA in a result is captured when the process starts, so editing during a run cannot mislabel it.
 - `cifar-dscnn` trains for 20 epochs and gets 3 QAT epochs, because depthwise layers are about three times slower on this GPU.
+- ResNet-20 first failed the 99.5% agreement check, with as little as 94.6% at 4 bits. The cause was PyTorch's reduced-precision TF32 convs on the GPU, in the float simulation and not in the integer engine. TF32 is now off and every sweep was run again. The trained weights were kept.

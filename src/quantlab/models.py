@@ -11,6 +11,10 @@ import torch
 import torch.nn.functional as F
 from torch import Tensor, nn
 
+# PyTorch lets CUDA convs run in TF32, which keeps about 10 mantissa bits. That moved up to
+# 0.6% of fake-quant activations by one LSB and made whole-network predictions drift.
+torch.backends.cudnn.allow_tf32 = False
+
 
 @dataclass(frozen=True)
 class Op:

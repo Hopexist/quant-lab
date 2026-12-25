@@ -42,3 +42,8 @@ def test_straight_through_gradient():
     y.sum().backward()
     assert torch.allclose(y, torch.tensor([0.0, 0.5, 1.5]))
     assert x.grad is not None and x.grad.tolist() == [0, 1, 0]
+
+
+def test_cuda_convs_keep_full_float32_precision():
+    """TF32 convs once cut agreement with the integer engine to 94.6% of images."""
+    assert not torch.backends.cudnn.allow_tf32

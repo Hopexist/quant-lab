@@ -20,7 +20,7 @@
 - Requantization is `(acc * m + 2^(n-1)) >> n` with `m < 2^22` and `n <= 50`. With accumulators below 2^31 every product stays under 2^53, so JavaScript numbers give the same result as INT64.
 - A residual add scales both inputs by integer multipliers on one shared shift, sums them, then rounds once.
 - Lowering a model fails if the worst-case accumulator of any layer does not fit INT32.
-- Test accuracy comes from fake-quant on the GPU. Each result file also records how often the integer engine agrees with it on 500 validation images, and the largest per-layer difference in LSB on 64 images when both get the same integer inputs. A test fails if any saved run is off by more than 1 LSB or agrees on fewer than 99.5% of images.
+- Test accuracy comes from fake-quant on the GPU. TF32 convolutions are turned off, because their rounding is coarse enough to change results. Each result file also records how often the integer engine agrees with it on 500 validation images, and the largest per-layer difference in LSB on 64 images when both get the same integer inputs. A test fails if any saved run is off by more than 1 LSB or agrees on fewer than 99.5% of images.
 
 ## Statistics
 - The accuracy change is paired on the same test images, with a percentile bootstrap 95% interval from 10,000 replicates.
